@@ -10,8 +10,94 @@
 <header><nav><a href="/">✝ In Spirit Motherhood</a><a href="/daily-devotionals.html">Daily Devotionals</a><a href="/#word-of-god">Jesus Is the Word</a></nav></header>
 <main><div class="intro"><p class="eyebrow">In Spirit Motherhood</p><h1>Prayer Room</h1><p>There is a prayer waiting for you in every hour. Pause, bring your heart before God, and let His Word lead you into prayer.</p></div>
 <article class="card"><p class="eyebrow" id="hour-label">Prayer for this hour</p><h2 id="title">A Prayer for This Hour</h2><p class="scripture" id="scripture">Loading Scripture…</p><h3>A Word of Encouragement</h3><p id="message"></p><h3>Let Us Pray</h3><p id="prayer"></p><div class="actions"><button type="button" id="listen">▶ Listen to This Prayer</button><button type="button" class="secondary" id="refresh">↻ Refresh This Hour</button></div><p id="status" role="status" aria-live="polite"></p></article>
-<section class="more"><h2>You Are Welcome Here</h2><p>Whether you come with gratitude, uncertainty, or a heavy heart, you can bring it before the Lord. Our prayer changes with the hour of your device, so visitors around the world can pray at their own time.</p><p>Visit our <a href="/daily-devotionals.html">Daily Devotionals</a> for Scripture and reflection, or explore the <a href="/#prayer-room">original Prayer Room on the homepage</a>.</p></section></main>
+<section class="more"><h2>You Are Welcome Here</h2><p>Whether you come with gratitude, uncertainty, or a heavy heart, you can bring it before the Lord. Our prayer changes with the hour of your device, so visitors around the world can pray at their own time.</p><p>Visit our <a href="/daily-devotionals.html">Daily Devotionals</a> for Scripture and reflection, or explore the <a href="/#prayer-room">original Prayer Room on the homepage</a>.</p><p><a class="button" href="https://www.youtube.com/channel/UC6VfVZ5GmmuQhrvVqWKtSGQ" target="_blank" rel="noopener noreferrer">▶ Connect With Us on YouTube</a></p></section></main>
 <footer>In Spirit Motherhood · Faith, Hope & Prayer · <a href="/">Return Home</a></footer>
+<script>
+// Keep utterances alive and read short phrases so long prayers can finish reliably.
+window.MinistrySpeech = (() => {
+  const synth = window.speechSynthesis;
+  let active = null;
+  let generation = 0;
+  function chunks(text) {
+    const sentences = String(text).replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*[”"']?/g) || [];
+    const parts = [];
+    sentences.forEach(sentence => {
+      let part = '';
+      sentence.trim().split(/\s+/).forEach(word => {
+        if (part && (part.length + word.length + 1 > 150)) { parts.push(part); part = ''; }
+        part += (part ? ' ' : '') + word;
+      });
+      if (part) parts.push(part);
+    });
+    return parts;
+  }
+  function stop() {
+    generation++;
+    if (active) {
+      clearTimeout(active.timer);
+      active.button.textContent = active.label;
+      active.button.setAttribute('aria-pressed', 'false');
+      active = null;
+    }
+    if (synth) synth.cancel();
+  }
+  function finish(run, error) {
+    if (active !== run) return;
+    clearTimeout(run.timer);
+    run.button.textContent = run.label;
+    run.button.setAttribute('aria-pressed', 'false');
+    active = null;
+    if (error) {
+      let status = document.getElementById('ministry-audio-status');
+      if (!status) {
+        status = document.createElement('p');
+        status.id = 'ministry-audio-status'; status.setAttribute('role', 'status');
+        run.button.parentNode.appendChild(status);
+      }
+      status.textContent = 'Audio stopped. Please press Listen to try again.';
+    }
+  }
+  function chooseVoice() {
+    const voices = synth.getVoices().filter(v => /^en[-_]US$/i.test(v.lang));
+    return voices.find(v => v.localService && /Zira|Samantha|Aria|Jenny|Michelle/i.test(v.name))
+      || voices.find(v => v.localService) || voices[0] || null;
+  }
+  function readNext(run) {
+    if (active !== run || run.id !== generation) return;
+    if (run.index >= run.parts.length) { finish(run); return; }
+    const phrase = run.parts[run.index++];
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    run.utterance = utterance;
+    utterance.lang = 'en-US'; utterance.rate = 0.85; utterance.pitch = 1;
+    if (run.voice) utterance.voice = run.voice;
+    utterance.onend = () => {
+      if (active !== run) return;
+      run.timer = setTimeout(() => readNext(run), /[.!?][”"']?$/.test(phrase) ? 300 : 80);
+    };
+    utterance.onerror = () => finish(run, true);
+    try { synth.speak(utterance); } catch (error) { finish(run, true); }
+  }
+  function toggle(text, button, label) {
+    if (!synth) { alert('Audio prayer is not supported by this browser.'); return; }
+    if (active && active.button === button) { stop(); return; }
+    stop();
+    const parts = chunks(text);
+    if (!parts.length) return;
+    const status = document.getElementById('ministry-audio-status');
+    if (status) status.textContent = '';
+    const run = { id: generation, button, label, parts, index: 0, utterance: null, timer: null, voice: chooseVoice() };
+    active = run;
+    button.textContent = '■ Stop Prayer'; button.setAttribute('aria-pressed', 'true');
+    if (!synth.getVoices().length) {
+      // Give asynchronously loaded browser voices a chance to become available.
+      run.timer = setTimeout(() => { if (active === run) { run.voice = chooseVoice(); readNext(run); } }, 500);
+    } else readNext(run);
+  }
+  if (synth) synth.getVoices();
+  window.addEventListener('pagehide', stop);
+  return { toggle, stop, isActive: () => active !== null };
+})();
+</script>
 <script>
 const hourlyPrayers = {
 
@@ -185,8 +271,8 @@ const hourlyPrayers = {
 
 };
 let activePrayer=null;let activeHour=null;const button=document.getElementById('listen');
-function stop(){if('speechSynthesis' in window)window.speechSynthesis.cancel();button.textContent='▶ Listen to This Prayer'}
-function render(){const hour=new Date().getHours();if(hour===activeHour)return;stop();activeHour=hour;activePrayer=hourlyPrayers[hour];if(!activePrayer)return;const h=hour%12||12;document.getElementById('hour-label').textContent='Prayer for '+h+':00 '+(hour<12?'AM':'PM')+' · Your local time';document.getElementById('title').textContent=activePrayer.title;document.getElementById('scripture').textContent=activePrayer.scripture;document.getElementById('message').textContent=activePrayer.message;document.getElementById('prayer').textContent=activePrayer.prayer;document.getElementById('status').textContent=''}
-button.addEventListener('click',()=>{if(!('speechSynthesis' in window)){document.getElementById('status').textContent='Audio is not supported in this browser.';return}if(window.speechSynthesis.speaking){stop();return}if(!activePrayer)return;const utterance=new SpeechSynthesisUtterance(activePrayer.prayer);utterance.lang='en-GB';utterance.rate=.9;utterance.pitch=.8;const voices=window.speechSynthesis.getVoices();utterance.voice=voices.find(v=>/sonia/i.test(v.name))||voices.find(v=>v.lang==='en-GB')||null;utterance.onend=stop;utterance.onerror=stop;button.textContent='■ Stop Prayer';window.speechSynthesis.speak(utterance)});
-document.getElementById('refresh').onclick=()=>{activeHour=null;render()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});render();setInterval(render,60000);
+function stop(){window.MinistrySpeech.stop();button.textContent='▶ Listen to This Prayer'}
+function render(){const hour=new Date().getHours();if(hour===activeHour || window.MinistrySpeech.isActive())return;stop();activeHour=hour;activePrayer=hourlyPrayers[hour];if(!activePrayer)return;const h=hour%12||12;document.getElementById('hour-label').textContent='Prayer for '+h+':00 '+(hour<12?'AM':'PM')+' · Your local time';document.getElementById('title').textContent=activePrayer.title;document.getElementById('scripture').textContent=activePrayer.scripture;document.getElementById('message').textContent=activePrayer.message;document.getElementById('prayer').textContent=activePrayer.prayer;document.getElementById('status').textContent=''}
+button.addEventListener('click',()=>{if(activePrayer)window.MinistrySpeech.toggle(activePrayer.prayer,button,'▶ Listen to This Prayer')});
+document.getElementById('refresh').onclick=()=>{stop();activeHour=null;render()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});render();setInterval(render,60000);
 </script></body></html>
