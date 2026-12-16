@@ -7,8 +7,27 @@
 <link rel="icon" type="image/svg+xml" href="/app-icon.svg">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f9f4fb;color:#34263b;font:18px/1.7 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#662b65;color:white;padding:18px 5%}nav{max-width:950px;margin:auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}nav a{color:white;text-decoration:none;font-weight:600}main{max-width:850px;margin:35px auto;padding:0 20px}.hero{text-align:center;padding:34px 18px}h1{font-family:Georgia,serif;font-size:clamp(2rem,5vw,3rem);line-height:1.2;color:#62255d}h2{color:#62255d}article,.more{background:white;border-radius:20px;padding:clamp(22px,5vw,45px);box-shadow:0 5px 25px #4e25521a;margin-bottom:26px}blockquote{margin:25px 0;padding:15px 22px;border-left:5px solid #9c6395;background:#faf3fa;font-family:Georgia,serif;font-size:1.25rem}.eyebrow{color:#6b3c69;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}.actions{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}button,.button{border:0;background:#682e69;color:white;border-radius:10px;padding:12px 19px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}button.secondary{background:#eee0ee;color:#4a244b}a{color:#71336d}footer{text-align:center;padding:28px;color:#60485f}@media(max-width:500px){.actions>*{flex:1;text-align:center}}
-</style></head>
-<body><header><nav><a href="/">✝ In Spirit Motherhood</a><a href="/#prayer-room">Prayer Room</a><a href="/#word-of-god">Bible Teaching</a></nav></header>
+</style><style id="ministry-language-styles">
+.ministry-languages{box-sizing:border-box;position:relative;z-index:20;width:min(960px,calc(100% - 32px));margin:16px auto;padding:16px 20px;border:1px solid #d9bf86;border-radius:16px;background:#fffaf0;color:#382451;text-align:center;font-family:Arial,sans-serif;line-height:1.6}
+.ministry-languages p{margin:0 0 10px;font-size:15px;color:#382451}
+.ministry-language-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ministry-language-links a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:5px 10px;border:1px solid #806243;border-radius:9px;background:white;color:#382451;font-size:17px;font-weight:700;text-decoration:none;box-sizing:border-box}
+.ministry-language-links a:hover,.ministry-language-links a:focus-visible{background:#f0e3c9;color:#231332;outline:2px solid #806243;outline-offset:2px}
+.ministry-language-links a[aria-current="true"]{background:#382451;color:#fff}
+.ministry-languages .ministry-language-note{margin:10px 0 0;font-size:12px;line-height:1.6}
+@media(max-width:480px){.ministry-languages{padding:12px;margin:12px auto}.ministry-language-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+</style>
+</head>
+<body>
+<section id="ministry-languages" class="ministry-languages" data-page="/daily-devotionals.html" aria-label="Website language">
+<p>Welcome · Choose your reading language</p>
+<nav class="ministry-language-links notranslate" translate="no" aria-label="Choose website language"><a data-ministry-language="en" lang="en" translate="no" class="notranslate" href="https://inspiritmotherhood.github.io/daily-devotionals.html" aria-current="true">English</a>
+<a data-ministry-language="am" lang="am" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=am&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fdaily-devotionals.html">አማርኛ</a>
+<a data-ministry-language="ti" lang="ti" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=ti&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fdaily-devotionals.html">ትግርኛ</a>
+<a data-ministry-language="es" lang="es" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=es&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fdaily-devotionals.html">Español</a></nav>
+<p class="ministry-language-note">Amharic, Tigrinya, and Spanish open this page in Google Translate. Allow a moment for text to translate as you browse. Audio and songs remain in their original languages. Bible quotations are automatically translated from the English text.</p>
+</section>
+<header><nav><a href="/">✝ In Spirit Motherhood</a><a href="/#prayer-room">Prayer Room</a><a href="/#word-of-god">Bible Teaching</a></nav></header>
 <main><div class="hero"><p class="eyebrow">Faith • Scripture • Prayer</p><h1>Daily Devotionals</h1><p>365 Days With God — a quiet moment to receive His Word, reflect, and pray.</p></div>
 <article><p class="eyebrow" id="day-label">Today's reflection</p><h2 id="heading">The Gift of Today</h2><blockquote id="verse">“This is the day which the LORD hath made; we will rejoice and be glad in it.” — Psalm 118:24 (KJV)</blockquote><h2>Reflection</h2><p id="reflection">Today is a gift from God. Welcome it with gratitude, even when you do not know what lies ahead.</p><h2>Let Us Pray</h2><p id="prayer">Father, thank You for this day. Guide my steps and help me walk in faith. In Jesus' name, Amen.</p><div class="actions"><button class="secondary" id="previous" type="button">← Previous</button><button id="today" type="button">Today's devotion</button><button class="secondary" id="next" type="button">Next →</button></div><div class="actions"><button id="listen-daily" type="button" aria-pressed="false">▶ Listen to Today’s Prayer</button></div><p id="counter" aria-live="polite"></p></article>
 <div class="more"><h2>Continue Your Walk With God</h2><p>Explore our complete interactive 365-day devotional experience on the ministry homepage, including daily Scripture, reflection, prayer, and audio features.</p><a class="button" href="/#daily">Open 365 Days With God</a><p>Looking for someone to pray with? Visit our <a href="/#prayer-room">Prayer Room</a>.</p><p><a class="button" href="https://www.youtube.com/channel/UC6VfVZ5GmmuQhrvVqWKtSGQ" target="_blank" rel="noopener noreferrer">▶ Connect With Us on YouTube</a></p></div></main>
@@ -166,5 +185,24 @@ const reflections=[
 const start=new Date(new Date().getFullYear(),0,0);const day=Math.floor((new Date()-start)/86400000);let index=(day-1+365)%365;
 function render(){window.MinistrySpeech.stop();const d=reflections[index%reflections.length];document.getElementById('day-label').textContent='Day '+(index+1)+' of 365';document.getElementById('heading').textContent=d[0];document.getElementById('verse').textContent='“'+d[2]+'” — '+d[1]+' (KJV)';document.getElementById('reflection').textContent=d[3];document.getElementById('prayer').textContent=d[4];document.getElementById('counter').textContent='Reflection '+(index+1)+' of 365 · Seven featured reflections repeat through the year; visit the homepage for the full devotional experience.'}
 document.getElementById('previous').onclick=()=>{index=(index+364)%365;render()};document.getElementById('next').onclick=()=>{index=(index+1)%365;render()};document.getElementById('today').onclick=()=>{index=(day-1+365)%365;render()};render();
-const dailyListen=document.getElementById('listen-daily');dailyListen.onclick=()=>window.MinistrySpeech.toggle(document.getElementById('prayer').textContent,dailyListen,'▶ Listen to Today’s Prayer');
-</script></body></html>
+const dailyListen=document.getElementById('listen-daily');dailyListen.onclick=()=>window.MinistrySpeech.toggle(reflections[index%reflections.length][4],dailyListen,'▶ Listen to Today’s Prayer');
+</script><script id="ministry-language-script">
+(function(){
+ var bar=document.getElementById('ministry-languages');
+ if(!bar)return;
+ var origin='https://inspiritmotherhood.github.io';
+ var page=bar.getAttribute('data-page');
+ var current=new URL(location.href).searchParams.get('_x_tr_tl')||'en';
+ function refreshLinks(){
+  var original=origin+page+location.hash;
+  bar.querySelectorAll('[data-ministry-language]').forEach(function(a){
+   var language=a.getAttribute('data-ministry-language');
+   a.href=language==='en'?original:'https://translate.google.com/translate?sl=en&tl='+language+'&u='+encodeURIComponent(original);
+   if(language===current)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+  });
+ }
+ refreshLinks();
+ window.addEventListener('hashchange',refreshLinks);
+})();
+</script>
+</body></html>
