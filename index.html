@@ -1389,30 +1389,10 @@ footer {
 @media(max-width:520px){.youtube-topics{grid-template-columns:1fr;}}
 </style>
 
-<style id="ministry-language-styles">
-.ministry-languages{box-sizing:border-box;position:relative;z-index:20;width:min(960px,calc(100% - 32px));margin:16px auto;padding:16px 20px;border:1px solid #d9bf86;border-radius:16px;background:#fffaf0;color:#382451;text-align:center;font-family:Arial,sans-serif;line-height:1.6}
-.ministry-languages p{margin:0 0 10px;font-size:15px;color:#382451}
-.ministry-language-links{position:static;top:auto;z-index:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ministry-language-links a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:5px 10px;border:1px solid #806243;border-radius:9px;background:white;color:#382451;font-size:17px;font-weight:700;text-decoration:none;box-sizing:border-box}
-.ministry-language-links a:hover,.ministry-language-links a:focus-visible{background:#f0e3c9;color:#231332;outline:2px solid #806243;outline-offset:2px}
-.ministry-language-links a[aria-current="true"]{background:#382451;color:#fff}
-.ministry-languages .ministry-language-note{margin:10px 0 0;font-size:12px;line-height:1.6}
-@media(max-width:480px){.ministry-languages{padding:12px;margin:12px auto}.ministry-language-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-</style>
 </head>
 
 <body id="home">
-<section id="ministry-languages" class="ministry-languages" data-page="/" aria-label="Website language">
-<p>Welcome · Choose your reading language</p>
-<nav class="ministry-language-links notranslate" translate="no" aria-label="Choose website language"><a data-ministry-language="en" lang="en" translate="no" class="notranslate" href="https://inspiritmotherhood.github.io/" aria-current="true">English</a>
-<a data-ministry-language="am" lang="am" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=am&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2F">አማርኛ</a>
-<a data-ministry-language="ti" lang="ti" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=ti&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2F">ትግርኛ</a>
-<a data-ministry-language="es" lang="es" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=es&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2F">Español</a></nav>
-<p class="ministry-language-note">Amharic, Tigrinya, and Spanish open this page in Google Translate. Allow a moment for text to translate as you browse. Audio and songs remain in their original languages. Bible quotations are automatically translated from the English text.</p>
-</section>
-
-
-    <nav>
+<nav>
         <a href="#home">Home</a>
         <a href="#about">About Me</a>
         <a href="#books">Books</a>
@@ -3043,25 +3023,6 @@ const url='https://inspiritmotherhood.github.io/';
 const status=document.getElementById('qr-share-status');
 document.getElementById('copy-ministry-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url);status.textContent='Website link copied!';}catch(e){status.textContent='Copy this address: '+url;}});
 document.getElementById('share-ministry-link').addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:'In Spirit Motherhood',text:'Join us for daily Scripture, devotionals and prayer.',url});}catch(e){if(e.name!=='AbortError')status.textContent='You can share this link: '+url;}}else{try{await navigator.clipboard.writeText(url);status.textContent='Link copied—ready to share!';}catch(e){status.textContent='Share this address: '+url;}}});
-})();
-</script>
-<script id="ministry-language-script">
-(function(){
- var bar=document.getElementById('ministry-languages');
- if(!bar)return;
- var origin='https://inspiritmotherhood.github.io';
- var page=bar.getAttribute('data-page');
- var current=new URL(location.href).searchParams.get('_x_tr_tl')||'en';
- function refreshLinks(){
-  var original=origin+page+location.hash;
-  bar.querySelectorAll('[data-ministry-language]').forEach(function(a){
-   var language=a.getAttribute('data-ministry-language');
-   a.href=language==='en'?original:'https://translate.google.com/translate?sl=en&tl='+language+'&u='+encodeURIComponent(original);
-   if(language===current)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
-  });
- }
- refreshLinks();
- window.addEventListener('hashchange',refreshLinks);
 })();
 </script>
 </body>
