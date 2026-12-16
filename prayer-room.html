@@ -6,26 +6,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="In Spirit Motherhood Prayer Room | Prayers Every Hour"><meta property="og:description" content="A place to pause, reflect on Scripture, and pray every hour."><meta property="og:url" content="https://inspiritmotherhood.github.io/prayer-room.html">
 <link rel="icon" href="/app-icon.svg" type="image/svg+xml">
 <style>*{box-sizing:border-box}body{margin:0;background:#f8f2fa;color:#38263f;font:18px/1.75 system-ui,-apple-system,Segoe UI,sans-serif}header{background:#642968;color:#fff;padding:18px 5%}nav{max-width:920px;margin:auto;display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;font-weight:650}main{max-width:850px;padding:0 20px;margin:35px auto}.intro{text-align:center;padding:28px 0 35px}.eyebrow{font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:#74487a;font-weight:700}h1{font:700 clamp(2.1rem,5vw,3.4rem)/1.2 Georgia,serif;color:#642968}h2{font:700 1.8rem Georgia,serif;color:#642968}h3{color:#642968}.card,.more{background:#fff;padding:clamp(22px,5vw,46px);border-radius:22px;box-shadow:0 6px 30px #4e25521c;margin-bottom:25px}.card{border-top:6px solid #7b3c80}.scripture{font:italic 1.25rem/1.7 Georgia,serif;background:#faf2fa;border-left:5px solid #a36fa5;padding:18px 24px}button,.button{display:inline-block;border:0;border-radius:12px;background:#692d70;color:#fff;padding:13px 22px;font:600 1rem system-ui;cursor:pointer;text-decoration:none}button.secondary{background:#efe3f1;color:#4e2b52}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}a{color:#6b2d70}footer{text-align:center;padding:25px;font-size:.9rem;color:#6d526d}@media(max-width:550px){.actions button{flex:1}}
-</style><style id="ministry-language-styles">
-.ministry-languages{box-sizing:border-box;position:relative;z-index:20;width:min(960px,calc(100% - 32px));margin:16px auto;padding:16px 20px;border:1px solid #d9bf86;border-radius:16px;background:#fffaf0;color:#382451;text-align:center;font-family:Arial,sans-serif;line-height:1.6}
-.ministry-languages p{margin:0 0 10px;font-size:15px;color:#382451}
-.ministry-language-links{position:static;top:auto;z-index:auto;margin:0;padding:0;border:0;border-radius:0;background:transparent;width:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.ministry-language-links a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:5px 10px;border:1px solid #806243;border-radius:9px;background:white;color:#382451;font-size:17px;font-weight:700;text-decoration:none;box-sizing:border-box}
-.ministry-language-links a:hover,.ministry-language-links a:focus-visible{background:#f0e3c9;color:#231332;outline:2px solid #806243;outline-offset:2px}
-.ministry-language-links a[aria-current="true"]{background:#382451;color:#fff}
-.ministry-languages .ministry-language-note{margin:10px 0 0;font-size:12px;line-height:1.6}
-@media(max-width:480px){.ministry-languages{padding:12px;margin:12px auto}.ministry-language-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
-</style>
-</head><body>
-<section id="ministry-languages" class="ministry-languages" data-page="/prayer-room.html" aria-label="Website language">
-<p>Welcome · Choose your reading language</p>
-<nav class="ministry-language-links notranslate" translate="no" aria-label="Choose website language"><a data-ministry-language="en" lang="en" translate="no" class="notranslate" href="https://inspiritmotherhood.github.io/prayer-room.html" aria-current="true">English</a>
-<a data-ministry-language="am" lang="am" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=am&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fprayer-room.html">አማርኛ</a>
-<a data-ministry-language="ti" lang="ti" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=ti&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fprayer-room.html">ትግርኛ</a>
-<a data-ministry-language="es" lang="es" translate="no" class="notranslate" href="https://translate.google.com/translate?sl=en&amp;tl=es&amp;u=https%3A%2F%2Finspiritmotherhood.github.io%2Fprayer-room.html">Español</a></nav>
-<p class="ministry-language-note">Amharic, Tigrinya, and Spanish open this page in Google Translate. Allow a moment for text to translate as you browse. Audio and songs remain in their original languages. Bible quotations are automatically translated from the English text.</p>
-</section>
-
+</style></head><body>
 <header><nav><a href="/">✝ In Spirit Motherhood</a><a href="/daily-devotionals.html">Daily Devotionals</a><a href="/#word-of-god">Jesus Is the Word</a></nav></header>
 <main><div class="intro"><p class="eyebrow">In Spirit Motherhood</p><h1>Prayer Room</h1><p>There is a prayer waiting for you in every hour. Pause, bring your heart before God, and let His Word lead you into prayer.</p></div>
 <article class="card"><p class="eyebrow" id="hour-label">Prayer for this hour</p><h2 id="title">A Prayer for This Hour</h2><p class="scripture" id="scripture">Loading Scripture…</p><h3>A Word of Encouragement</h3><p id="message"></p><h3>Let Us Pray</h3><p id="prayer"></p><div class="actions"><button type="button" id="listen">▶ Listen to This Prayer</button><button type="button" class="secondary" id="refresh">↻ Refresh This Hour</button></div><p id="status" role="status" aria-live="polite"></p></article>
@@ -348,23 +329,4 @@ function stop(){window.MinistrySpeech.stop();button.textContent='▶ Listen to T
 function render(){const hour=new Date().getHours();if(hour===activeHour || window.MinistrySpeech.isActive())return;stop();activeHour=hour;activePrayer=hourlyPrayers[hour];if(!activePrayer)return;const h=hour%12||12;document.getElementById('hour-label').textContent='Prayer for '+h+':00 '+(hour<12?'AM':'PM')+' · Your local time';document.getElementById('title').textContent=activePrayer.title;document.getElementById('scripture').textContent=activePrayer.scripture;document.getElementById('message').textContent=activePrayer.message;document.getElementById('prayer').textContent=activePrayer.prayer;document.getElementById('status').textContent=''}
 button.addEventListener('click',()=>{if(activePrayer)window.MinistrySpeech.toggle(activePrayer.prayer,button,'▶ Listen to This Prayer')});
 document.getElementById('refresh').onclick=()=>{stop();activeHour=null;render()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});render();setInterval(render,60000);
-</script><script id="ministry-language-script">
-(function(){
- var bar=document.getElementById('ministry-languages');
- if(!bar)return;
- var origin='https://inspiritmotherhood.github.io';
- var page=bar.getAttribute('data-page');
- var current=new URL(location.href).searchParams.get('_x_tr_tl')||'en';
- function refreshLinks(){
-  var original=origin+page+location.hash;
-  bar.querySelectorAll('[data-ministry-language]').forEach(function(a){
-   var language=a.getAttribute('data-ministry-language');
-   a.href=language==='en'?original:'https://translate.google.com/translate?sl=en&tl='+language+'&u='+encodeURIComponent(original);
-   if(language===current)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
-  });
- }
- refreshLinks();
- window.addEventListener('hashchange',refreshLinks);
-})();
-</script>
-</body></html>
+</script></body></html>
