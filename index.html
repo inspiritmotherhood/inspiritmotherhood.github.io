@@ -2252,6 +2252,92 @@ others according to the example of Jesus Christ.
 </footer>
 
 <script>
+// Keep utterances alive and read short phrases so long prayers can finish reliably.
+window.MinistrySpeech = (() => {
+  const synth = window.speechSynthesis;
+  let active = null;
+  let generation = 0;
+  function chunks(text) {
+    const sentences = String(text).replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*[”"']?/g) || [];
+    const parts = [];
+    sentences.forEach(sentence => {
+      let part = '';
+      sentence.trim().split(/\s+/).forEach(word => {
+        if (part && (part.length + word.length + 1 > 150)) { parts.push(part); part = ''; }
+        part += (part ? ' ' : '') + word;
+      });
+      if (part) parts.push(part);
+    });
+    return parts;
+  }
+  function stop() {
+    generation++;
+    if (active) {
+      clearTimeout(active.timer);
+      active.button.textContent = active.label;
+      active.button.setAttribute('aria-pressed', 'false');
+      active = null;
+    }
+    if (synth) synth.cancel();
+  }
+  function finish(run, error) {
+    if (active !== run) return;
+    clearTimeout(run.timer);
+    run.button.textContent = run.label;
+    run.button.setAttribute('aria-pressed', 'false');
+    active = null;
+    if (error) {
+      let status = document.getElementById('ministry-audio-status');
+      if (!status) {
+        status = document.createElement('p');
+        status.id = 'ministry-audio-status'; status.setAttribute('role', 'status');
+        run.button.parentNode.appendChild(status);
+      }
+      status.textContent = 'Audio stopped. Please press Listen to try again.';
+    }
+  }
+  function chooseVoice() {
+    const voices = synth.getVoices().filter(v => /^en[-_]US$/i.test(v.lang));
+    return voices.find(v => v.localService && /Zira|Samantha|Aria|Jenny|Michelle/i.test(v.name))
+      || voices.find(v => v.localService) || voices[0] || null;
+  }
+  function readNext(run) {
+    if (active !== run || run.id !== generation) return;
+    if (run.index >= run.parts.length) { finish(run); return; }
+    const phrase = run.parts[run.index++];
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    run.utterance = utterance;
+    utterance.lang = 'en-US'; utterance.rate = 0.85; utterance.pitch = 1;
+    if (run.voice) utterance.voice = run.voice;
+    utterance.onend = () => {
+      if (active !== run) return;
+      run.timer = setTimeout(() => readNext(run), /[.!?][”"']?$/.test(phrase) ? 300 : 80);
+    };
+    utterance.onerror = () => finish(run, true);
+    try { synth.speak(utterance); } catch (error) { finish(run, true); }
+  }
+  function toggle(text, button, label) {
+    if (!synth) { alert('Audio prayer is not supported by this browser.'); return; }
+    if (active && active.button === button) { stop(); return; }
+    stop();
+    const parts = chunks(text);
+    if (!parts.length) return;
+    const status = document.getElementById('ministry-audio-status');
+    if (status) status.textContent = '';
+    const run = { id: generation, button, label, parts, index: 0, utterance: null, timer: null, voice: chooseVoice() };
+    active = run;
+    button.textContent = '■ Stop Prayer'; button.setAttribute('aria-pressed', 'true');
+    if (!synth.getVoices().length) {
+      // Give asynchronously loaded browser voices a chance to become available.
+      run.timer = setTimeout(() => { if (active === run) { run.voice = chooseVoice(); readNext(run); } }, 500);
+    } else readNext(run);
+  }
+  if (synth) synth.getVoices();
+  window.addEventListener('pagehide', stop);
+  return { toggle, stop, isActive: () => active !== null };
+})();
+</script>
+<script>
 const needMessages = {
     prayer: {
         title: "When You Need Prayer",
@@ -2345,58 +2431,7 @@ const listenNeedPrayerButton =
     document.getElementById('listen-need-prayer');
 
 listenNeedPrayerButton.addEventListener('click', function() {
-
-    if (!('speechSynthesis' in window)) {
-        alert('Audio prayer is not supported by this browser.');
-        return;
-    }
-
-if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    listenNeedPrayerButton.textContent = "▶ Listen to This Prayer";
-    return;
-}
-
-const needPrayerVoice =
-    new SpeechSynthesisUtterance(message.prayer);
-
-needPrayerVoice.lang = 'en-GB';
-
-const availableVoices =
-    window.speechSynthesis.getVoices();
-
-const preferredVoice =
-    availableVoices.find(voice =>
-        /Sonia/i.test(voice.name) &&
-        voice.lang.toLowerCase().startsWith('en-gb')
-    ) ||
-    availableVoices.find(voice =>
-        voice.lang.toLowerCase().startsWith('en-gb')
-    ) ||
-    availableVoices.find(voice =>
-        voice.lang.toLowerCase().startsWith('en')
-    );
-
-if (preferredVoice) {
-    needPrayerVoice.voice = preferredVoice;
-}
-
-needPrayerVoice.rate = 0.9;
-needPrayerVoice.pitch = 0.8;
-
-needPrayerVoice.onstart = function() {
-    listenNeedPrayerButton.textContent = "■ Stop Prayer";
-};
-
-    needPrayerVoice.onend = function() {
-        listenNeedPrayerButton.textContent = "▶ Listen to This Prayer";
-    };
-
-    needPrayerVoice.onerror = function() {
-        listenNeedPrayerButton.textContent = "▶ Listen to This Prayer";
-    };
-
-window.speechSynthesis.speak(needPrayerVoice);
+    window.MinistrySpeech.toggle(message.prayer, listenNeedPrayerButton, '▶ Listen to This Prayer');
 });
 
 needResponse.scrollIntoView({
@@ -2632,66 +2667,7 @@ const listenHourlyPrayerButton =
     document.getElementById('listen-hourly-prayer');
 
 listenHourlyPrayerButton.addEventListener('click', function() {
-
-    if (!currentHourlyPrayer) {
-        return;
-    }
-
-    if (!('speechSynthesis' in window)) {
-        alert('Audio prayer is not supported by this browser.');
-        return;
-    }
-
-    if (window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
-        listenHourlyPrayerButton.textContent =
-            "▶ Listen to This Prayer";
-        return;
-    }
-
-    const hourlyPrayerVoice =
-        new SpeechSynthesisUtterance(currentHourlyPrayer.prayer);
-
-    hourlyPrayerVoice.lang = 'en-GB';
-
-    const availableVoices =
-        window.speechSynthesis.getVoices();
-
-    const preferredVoice =
-        availableVoices.find(voice =>
-            /Sonia|Serena|Kate|Stephanie|Libby|Martha/i.test(voice.name)
-            && voice.lang.toLowerCase().startsWith('en-gb')
-        ) ||
-        availableVoices.find(voice =>
-            voice.lang.toLowerCase().startsWith('en-gb')
-        ) ||
-        availableVoices.find(voice =>
-            voice.lang.toLowerCase().startsWith('en')
-        );
-
-    if (preferredVoice) {
-        hourlyPrayerVoice.voice = preferredVoice;
-    }
-
-    hourlyPrayerVoice.rate = 0.74;
-    hourlyPrayerVoice.pitch = 1;
-
-    hourlyPrayerVoice.onstart = function() {
-        listenHourlyPrayerButton.textContent =
-            "■ Stop Prayer";
-    };
-
-    hourlyPrayerVoice.onend = function() {
-        listenHourlyPrayerButton.textContent =
-            "▶ Listen to This Prayer";
-    };
-
-    hourlyPrayerVoice.onerror = function() {
-        listenHourlyPrayerButton.textContent =
-            "▶ Listen to This Prayer";
-    };
-
-    window.speechSynthesis.speak(hourlyPrayerVoice);
+    window.MinistrySpeech.toggle(currentHourlyPrayer.prayer, listenHourlyPrayerButton, '▶ Listen to This Prayer');
 });
     
 </script>
@@ -2782,6 +2758,7 @@ const calendarDayIndex = Math.floor((Date.UTC(today.getFullYear(), today.getMont
 let selectedDayIndex = Math.min(calendarDayIndex, 364); // Leap day shares the final reading.
 let todaysDevotional = dailyDevotionals[selectedDayIndex];
 function renderDailyReading() {
+    window.MinistrySpeech.stop();
     const reading = dailyDevotionals[selectedDayIndex];
     todaysDevotional = reading;
     const displayDate = new Date(today.getFullYear(), 0, selectedDayIndex + 1);
@@ -2963,58 +2940,7 @@ jesusLovesMeButton.addEventListener('click', function () {
 });
     
 listenPrayerButton.addEventListener('click', function() {
-
-    if (!('speechSynthesis' in window)) {
-        alert('Audio prayer is not supported by this browser.');
-        return;
-    }
-
-  if (window.speechSynthesis.speaking) {
-    window.speechSynthesis.cancel();
-    listenPrayerButton.textContent = "▶ Listen to Today's Prayer";
-    return;
-}
-
-   const prayerVoice = new SpeechSynthesisUtterance(
-    todaysDevotional.prayer
-);
-
-prayerVoice.lang = 'en-GB';
-
-const availableVoices = window.speechSynthesis.getVoices();
-
-const preferredVoice =
-    availableVoices.find(voice =>
-        /Sonia|Serena|Kate|Stephanie|Libby|Martha/i.test(voice.name)
-        && voice.lang.toLowerCase().startsWith('en-gb')
-    ) ||
-    availableVoices.find(voice =>
-        voice.lang.toLowerCase().startsWith('en-gb')
-    ) ||
-    availableVoices.find(voice =>
-        voice.lang.toLowerCase().startsWith('en')
-    );
-
-if (preferredVoice) {
-    prayerVoice.voice = preferredVoice;
-}
-
-prayerVoice.rate = 0.74;
-prayerVoice.pitch = 1;
-
-    prayerVoice.onstart = function() {
-        listenPrayerButton.textContent = "■ Stop Prayer";
-};
-
-    prayerVoice.onend = function() {
-        listenPrayerButton.textContent = "▶ Listen to Today's Prayer";
-};
-
-   prayerVoice.onerror = function() {
-    listenPrayerButton.textContent = "▶ Listen to Today's Prayer";
-};
-
-    window.speechSynthesis.speak(prayerVoice);
+    window.MinistrySpeech.toggle(todaysDevotional.prayer, listenPrayerButton, "▶ Listen to Today's Prayer");
 });
 
 </script>
@@ -3038,3 +2964,4 @@ document.getElementById('share-ministry-link').addEventListener('click',async()=
 </body>
     
 </html>
+
