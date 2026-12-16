@@ -13,7 +13,7 @@
 <section class="more"><h2>You Are Welcome Here</h2><p>Whether you come with gratitude, uncertainty, or a heavy heart, you can bring it before the Lord. Our prayer changes with the hour of your device, so visitors around the world can pray at their own time.</p><p>Visit our <a href="/daily-devotionals.html">Daily Devotionals</a> for Scripture and reflection, or explore the <a href="/#prayer-room">original Prayer Room on the homepage</a>.</p><p><a class="button" href="https://www.youtube.com/channel/UC6VfVZ5GmmuQhrvVqWKtSGQ" target="_blank" rel="noopener noreferrer">▶ Connect With Us on YouTube</a></p></section></main>
 <footer>In Spirit Motherhood · Faith, Hope & Prayer · <a href="/">Return Home</a></footer>
 <script>
-// Keep utterances alive and read short phrases so long prayers can finish reliably.
+// Prayer playback: quiet instrumental opening, speech, and a fading reflection time.
 window.MinistrySpeech = (() => {
   const synth = window.speechSynthesis;
   let active = null;
@@ -24,42 +24,54 @@ window.MinistrySpeech = (() => {
     sentences.forEach(sentence => {
       let part = '';
       sentence.trim().split(/\s+/).forEach(word => {
-        if (part && (part.length + word.length + 1 > 150)) { parts.push(part); part = ''; }
+        if (part && part.length + word.length + 1 > 150) { parts.push(part); part = ''; }
         part += (part ? ' ' : '') + word;
       });
       if (part) parts.push(part);
     });
     return parts;
   }
+  function clearRun(run) {
+    clearTimeout(run.timer);
+    clearInterval(run.fade);
+    run.music.pause();
+    run.music.currentTime = 0;
+    run.button.textContent = run.label;
+    run.button.setAttribute('aria-pressed', 'false');
+  }
   function stop() {
     generation++;
-    if (active) {
-      clearTimeout(active.timer);
-      active.button.textContent = active.label;
-      active.button.setAttribute('aria-pressed', 'false');
-      active = null;
-    }
+    const previous = active;
+    active = null;
+    if (previous) clearRun(previous);
     if (synth) synth.cancel();
   }
   function finish(run, error) {
     if (active !== run) return;
-    clearTimeout(run.timer);
-    run.button.textContent = run.label;
-    run.button.setAttribute('aria-pressed', 'false');
     active = null;
+    clearRun(run);
     if (error) {
       let status = document.getElementById('ministry-audio-status');
       if (!status) {
-        status = document.createElement('p');
-        status.id = 'ministry-audio-status'; status.setAttribute('role', 'status');
-        run.button.parentNode.appendChild(status);
+        status = document.createElement('p'); status.id = 'ministry-audio-status';
+        status.setAttribute('role', 'status'); run.button.parentNode.appendChild(status);
       }
       status.textContent = 'Audio stopped. Please press Listen to try again.';
     }
   }
+  function fadeTo(run, target, duration, done) {
+    clearInterval(run.fade);
+    const start = run.music.volume;
+    const started = Date.now();
+    run.fade = setInterval(() => {
+      if (active !== run) { clearInterval(run.fade); return; }
+      const progress = Math.min(1, (Date.now() - started) / duration);
+      run.music.volume = Math.max(0, Math.min(1, start + (target - start) * progress));
+      if (progress === 1) { clearInterval(run.fade); if (done) done(); }
+    }, 100);
+  }
   function chooseVoice() {
     const voices = synth.getVoices().filter(v => /^en[-_]US$/i.test(v.lang));
-    // Prefer natural American women's voices; never lower pitch to imitate age.
     const preferredNames = [/Aria/i, /Jenny/i, /Michelle/i, /Samantha/i, /Zira/i];
     for (const name of preferredNames) {
       const named = voices.filter(v => name.test(v.name));
@@ -68,9 +80,17 @@ window.MinistrySpeech = (() => {
     }
     return voices.find(v => v.localService) || voices[0] || null;
   }
+  function closing(run) {
+    if (active !== run) return;
+    if (!run.hasMusic) { finish(run); return; }
+    run.phase = 'closing';
+    fadeTo(run, 0.14, 1200);
+    // Fifteen seconds total, including a four-second fade to silence.
+    run.timer = setTimeout(() => fadeTo(run, 0, 4000, () => finish(run)), 11000);
+  }
   function readNext(run) {
     if (active !== run || run.id !== generation) return;
-    if (run.index >= run.parts.length) { finish(run); return; }
+    if (run.index >= run.parts.length) { closing(run); return; }
     const phrase = run.parts[run.index++];
     const utterance = new SpeechSynthesisUtterance(phrase);
     run.utterance = utterance;
@@ -78,10 +98,19 @@ window.MinistrySpeech = (() => {
     if (run.voice) utterance.voice = run.voice;
     utterance.onend = () => {
       if (active !== run) return;
+      if (run.index >= run.parts.length) { closing(run); return; }
       run.timer = setTimeout(() => readNext(run), /[.!?][”"']?$/.test(phrase) ? 650 : 180);
     };
     utterance.onerror = () => finish(run, true);
     try { synth.speak(utterance); } catch (error) { finish(run, true); }
+  }
+  function beginPrayer(run) {
+    if (active !== run) return;
+    run.phase = 'prayer';
+    clearInterval(run.fade);
+    run.music.volume = 0.035;
+    run.voice = chooseVoice();
+    readNext(run);
   }
   function toggle(text, button, label) {
     if (!synth) { alert('Audio prayer is not supported by this browser.'); return; }
@@ -91,13 +120,32 @@ window.MinistrySpeech = (() => {
     if (!parts.length) return;
     const status = document.getElementById('ministry-audio-status');
     if (status) status.textContent = '';
-    const run = { id: generation, button, label, parts, index: 0, utterance: null, timer: null, voice: chooseVoice() };
+    window.dispatchEvent(new Event('ministry-prayer-start'));
+    const music = new Audio('/music_for_videos-amazing-grace-146071.mp3');
+    music.loop = true; music.volume = 0;
+    const run = { id: generation, button, label, parts, index: 0, utterance: null,
+      timer: null, fade: null, voice: null, music, hasMusic: false, musicFailed: false, phase: 'opening' };
     active = run;
-    button.textContent = '■ Stop Prayer'; button.setAttribute('aria-pressed', 'true');
-    // Allow a calm opening pause and let browser voices finish loading.
-    run.timer = setTimeout(() => {
-      if (active === run) { run.voice = chooseVoice(); readNext(run); }
-    }, 800);
+    button.textContent = '■ Stop Prayer & Music'; button.setAttribute('aria-pressed', 'true');
+    // Start music directly from the visitor's click to meet browser playback rules.
+    const unavailable = () => {
+      if (active !== run) return;
+      run.hasMusic = false; run.musicFailed = true; music.pause(); clearInterval(run.fade);
+      if (run.phase === 'closing') { finish(run); return; }
+      if (run.phase === 'opening') {
+        clearTimeout(run.timer);
+        run.timer = setTimeout(() => beginPrayer(run), 800);
+      }
+    };
+    music.addEventListener('error', unavailable);
+    try {
+      Promise.resolve(music.play()).then(() => {
+        if (active !== run || run.musicFailed) { music.pause(); return; }
+        run.hasMusic = true;
+        fadeTo(run, 0.14, 1500);
+        run.timer = setTimeout(() => beginPrayer(run), 10000);
+      }).catch(unavailable);
+    } catch (error) { unavailable(); }
   }
   if (synth) synth.getVoices();
   window.addEventListener('pagehide', stop);
