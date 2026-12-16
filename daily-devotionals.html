@@ -60,8 +60,14 @@ window.MinistrySpeech = (() => {
   }
   function chooseVoice() {
     const voices = synth.getVoices().filter(v => /^en[-_]US$/i.test(v.lang));
-    return voices.find(v => v.localService && /Zira|Samantha|Aria|Jenny|Michelle/i.test(v.name))
-      || voices.find(v => v.localService) || voices[0] || null;
+    // Prefer natural American women's voices; never lower pitch to imitate age.
+    const preferredNames = [/Aria/i, /Jenny/i, /Michelle/i, /Samantha/i, /Zira/i];
+    for (const name of preferredNames) {
+      const named = voices.filter(v => name.test(v.name));
+      const voice = named.find(v => /Natural|Neural|Online/i.test(v.name)) || named[0];
+      if (voice) return voice;
+    }
+    return voices.find(v => v.localService) || voices[0] || null;
   }
   function readNext(run) {
     if (active !== run || run.id !== generation) return;
@@ -69,7 +75,7 @@ window.MinistrySpeech = (() => {
     const phrase = run.parts[run.index++];
     const utterance = new SpeechSynthesisUtterance(phrase);
     run.utterance = utterance;
-    utterance.lang = 'en-US'; utterance.rate = 0.85; utterance.pitch = 1;
+    utterance.lang = 'en-US'; utterance.rate = 0.90; utterance.pitch = 1;
     if (run.voice) utterance.voice = run.voice;
     utterance.onend = () => {
       if (active !== run) return;
