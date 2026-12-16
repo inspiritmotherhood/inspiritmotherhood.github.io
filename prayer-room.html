@@ -74,11 +74,11 @@ window.MinistrySpeech = (() => {
     const phrase = run.parts[run.index++];
     const utterance = new SpeechSynthesisUtterance(phrase);
     run.utterance = utterance;
-    utterance.lang = 'en-US'; utterance.rate = 0.90; utterance.pitch = 1;
+    utterance.lang = 'en-US'; utterance.rate = 0.72; utterance.pitch = 1;
     if (run.voice) utterance.voice = run.voice;
     utterance.onend = () => {
       if (active !== run) return;
-      run.timer = setTimeout(() => readNext(run), /[.!?][”"']?$/.test(phrase) ? 300 : 80);
+      run.timer = setTimeout(() => readNext(run), /[.!?][”"']?$/.test(phrase) ? 650 : 180);
     };
     utterance.onerror = () => finish(run, true);
     try { synth.speak(utterance); } catch (error) { finish(run, true); }
@@ -94,10 +94,10 @@ window.MinistrySpeech = (() => {
     const run = { id: generation, button, label, parts, index: 0, utterance: null, timer: null, voice: chooseVoice() };
     active = run;
     button.textContent = '■ Stop Prayer'; button.setAttribute('aria-pressed', 'true');
-    if (!synth.getVoices().length) {
-      // Give asynchronously loaded browser voices a chance to become available.
-      run.timer = setTimeout(() => { if (active === run) { run.voice = chooseVoice(); readNext(run); } }, 500);
-    } else readNext(run);
+    // Allow a calm opening pause and let browser voices finish loading.
+    run.timer = setTimeout(() => {
+      if (active === run) { run.voice = chooseVoice(); readNext(run); }
+    }, 800);
   }
   if (synth) synth.getVoices();
   window.addEventListener('pagehide', stop);
